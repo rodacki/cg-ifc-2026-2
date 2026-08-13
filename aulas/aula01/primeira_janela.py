@@ -31,29 +31,35 @@ Controles:   [C] muda a cor do circulo | [setas] move o quadrado |
 """
 
 import pyglet
+# HiDPI/Retina: garante que a janela use coordenadas logicas iguais ao tamanho
+# pedido (800x600) em QUALQUER monitor. Sem isto, em telas 2x (ex.: Mac Retina)
+# a janela passa a medir 1600x1200 e o desenho fica so num canto. Precisa vir
+# ANTES de criar a Window. Em PCs rodando Windows o Linux nao deve haver 
+# problema. 
+pyglet.options.dpi_scaling = "stretch"
 from pyglet import shapes
 
 # ======================================================================
 # 1. A JANELA  ->  o "dispositivo de saida" do nosso sistema grafico.
 # ======================================================================
-# A janela e uma grade de LARGURA x ALTURA *pixels* (o pixel e o menor
-# elemento enderecavel da imagem). Essa grade e o FRAMEBUFFER: uma matriz
+# A janela eh uma grade de LARGURA x ALTURA *pixels* (o pixel eh o menor
+# elemento enderecavel da imagem). Essa grade eh o FRAMEBUFFER: uma matriz
 # de cores na memoria que a placa de video envia para o monitor.
 #
-# SISTEMA DE COORDENADAS (grave isto — e origem de MUITO bug em CG):
-#   - a origem (0, 0) fica no canto INFERIOR-ESQUERDO;
+# SISTEMA DE COORDENADAS (grave isto: eh origem de MUITO bug em CG):
+#   - a origem (0, 0), neste exemplo, fica no canto INFERIOR-ESQUERDO;
 #   - x cresce para a DIREITA, y cresce para CIMA (como no plano cartesiano).
 # Cuidado: uma imagem "crua" (arquivo PNG, array numpy) costuma ter a origem
 # no canto SUPERIOR-esquerdo, com y crescendo para BAIXO. Misturar as duas
-# convencoes e o classico "desenhou tudo de cabeca para baixo". Voltaremos a
-# converter entre sistemas de coordenadas no modulo M3.
+# convencoes eh o classico erro  "desenhou tudo de cabeca para baixo". Voltaremos a
+# converter entre sistemas de coordenadas nas aulas mais para a frente.
 LARGURA, ALTURA = 800, 600
-janela = pyglet.window.Window(LARGURA, ALTURA, caption="Aula 01 — Primeira janela")
+janela = pyglet.window.Window(LARGURA, ALTURA, caption="Aula 01: Primeira janela")
 
 # Um BATCH agrupa varias primitivas para serem desenhadas de uma so vez.
-# Por que isso importa: cada "chamada de desenho" (draw call) enviada a GPU
-# tem custo. Desenhar 1000 formas em um batch e muito mais barato que mandar
-# 1000 comandos separados. E tambem um primeiro contato com o MODO RETIDO
+# Por que isso importa? Cada "chamada de desenho" (draw call) enviada a GPU
+# tem custo. Desenhar 1000 formas em um batch eh muito mais barato que mandar
+# 1000 comandos separados. Eh tambem um primeiro contato com o MODO RETIDO
 # (retained mode): em vez de redesenhar tudo "na mao" a cada quadro (o antigo
 # modo imediato do OpenGL/GLUT), nos CRIAMOS objetos que persistem e a
 # biblioteca cuida de redesenha-los.
@@ -63,26 +69,26 @@ batch = pyglet.graphics.Batch()
 # 2. AS PRIMITIVAS  ->  o vocabulario visual do sistema.
 # ======================================================================
 # No fundo, uma placa grafica sabe desenhar pouca coisa: PONTOS, SEGMENTOS de
-# reta e TRIANGULOS. Todo o resto e composicao disso. Um Circle e um Rectangle
+# reta e TRIANGULOS. Todo o resto eh composicao disso. Um Circle e um Rectangle
 # aqui sao primitivas de ALTO NIVEL: o pyglet os quebra internamente em
-# triangulos, que o pipeline entao "rasteriza" (converte em pixels). Ver o
-# slide "Primitivas de desenho".
+# triangulos, que o pipeline de renderizacao entao "rasteriza" (converte em pixels). 
+# Ver o slide "Primitivas de desenho".
 #
-# IMPORTANTE (o arco do curso): o pyglet DESENHA USANDO OPENGL por baixo. Aqui
+# IMPORTANTE: o pyglet DESENHA USANDO OPENGL por baixo. Aqui
 # ficamos na camada de ALTO NIVEL (shapes), que esconde os shaders e os buffers
 # de vertice. Isso e proposital: hoje vemos o "o que" (primitivas, eventos).
-# O "como" da GPU — escrever shaders GLSL na mao — vem em M6, depois do
-# rasterizador em software. Para uma espiada no contraste ja, veja o apendice
+# O "como" da GPU", que eh escrever shaders GLSL na mao, vem daqui a algumas semanas.
+# Para uma olhada rapida no que seria isso, veja o apendice
 # opcional: apendice_opengl_triangulo.py (mesmo triangulo, feito "na GPU crua").
 #
-# COR — modelo RGB (aditivo): cada cor e (R, G, B), a intensidade de luz
+# COR: sistema RGB (aditivo): cada cor e (R, G, B), a intensidade de luz
 # Vermelha, Verde e Azul que se SOMAM. Aqui cada canal usa 8 bits, ou seja
 # vai de 0 a 255 (2^8 = 256 niveis). (0,0,0) = preto; (255,255,255) = branco.
 # Por que 255 e nao 100? E a resolucao de 1 byte por canal. Veremos modelos e
 # espacos de cor a fundo no modulo M2.
 #
 # As coordenadas abaixo estao em PIXELS da janela (espaco de tela). Ainda nao
-# ha transformacoes nem matrizes — isso chega no M3.
+# ha transformacoes nem matrizes: isso também vem mais para frente nas aulas.
 COR_CIRCULO = (46, 204, 113)      # (R, G, B), 0..255  # >>> EXPERIMENTE
 circulo = shapes.Circle(x=200, y=300, radius=60, color=COR_CIRCULO, batch=batch)
 
@@ -91,8 +97,8 @@ circulo = shapes.Circle(x=200, y=300, radius=60, color=COR_CIRCULO, batch=batch)
 quadrado = shapes.Rectangle(x=380, y=260, width=80, height=80,
                             color=(52, 152, 219), batch=batch)
 
-# Um triangulo e dado por seus TRES vertices. Repare que a "forma" e so a
-# lista de vertices — a primitiva mais fundamental do 3D tambem sera o
+# Um triangulo eh dado por seus TRES vertices. Repare que a "forma" eh so a
+# lista de vertices, e a primitiva mais fundamental do 3D tambem sera o
 # triangulo (no M5 rasterizamos triangulos "na mao", em software).
 triangulo = shapes.Triangle(x=560, y=240, x2=720, y2=240, x3=640, y3=380,
                             color=(231, 76, 60), batch=batch)
@@ -120,20 +126,20 @@ indice_cor = 0
 # disso, REGISTRAMOS funcoes (handlers) e entregamos o controle ao pyglet. Ele
 # fica em um laco escondido lendo eventos do sistema operacional (teclado,
 # mouse, "precisa repintar") e CHAMA o nosso handler correspondente. Nos so
-# dizemos "o que fazer quando X acontecer" — o "quando" e com o loop.
+# dizemos "o que fazer quando X acontecer", o "quando fazer" eh com o loop.
 @janela.event
 def on_draw():
     """Repinta a janela. Chamado pelo loop sempre que a tela precisa ser refeita."""
     # clear() preenche TODO o framebuffer com a cor de fundo. Sem isso, o
     # desenho do quadro anterior permaneceria por baixo do novo (as vezes um
-    # bug, as vezes um efeito de "rastro" proposital — experimente comentar).
+    # bug, as vezes um efeito de "rastro" proposital, experimente comentar).
     janela.clear()
     # Desenha todas as primitivas do batch. Como estamos em modo retido, nao
     # recriamos as formas aqui: so pedimos que sejam pintadas no estado atual.
     batch.draw()
     # (O pyglet usa DOUBLE BUFFERING: desenhamos em um buffer "de tras" e ele
     # troca com o "da frente" so quando o quadro esta pronto. Por isso a
-    # animacao nao "pisca" enquanto e montada.)
+    # animacao nao "pisca" enquanto eh montada.)
 
 
 @janela.event
@@ -143,11 +149,11 @@ def on_key_press(simbolo, modificadores):
     # Repare o padrao: o handler nao "desenha" nada. Ele so muda o ESTADO
     # (a cor, a posicao). O on_draw seguinte e que reflete a mudanca na tela.
     if simbolo == pyglet.window.key.C:
-        # >>> EXPERIMENTE: cicla a cor do circulo entre as de cores_ciclo
+        # >>> EXPERIMENTE: altera ciclicamente a cor do circulo entre as de cores_ciclo
         indice_cor = (indice_cor + 1) % len(cores_ciclo)
         circulo.color = cores_ciclo[indice_cor]
     elif simbolo == pyglet.window.key.RIGHT:
-        # Mover = TRANSLADAR: somamos um deslocamento a coordenada. Aqui e
+        # Mover = TRANSLADAR: somamos um deslocamento a coordenada. Aqui eh feito
         # "na mao"; no M3 isso vira uma matriz de translacao. PREVEJA: com o
         # eixo y para cima, qual seta deve subir o quadrado?
         quadrado.x += 20        # >>> EXPERIMENTE: e se somar em .y? e se subtrair?
@@ -165,9 +171,9 @@ def on_key_press(simbolo, modificadores):
 def on_mouse_press(x, y, botao, modificadores):
     """Chamado quando um botao do mouse e apertado."""
     # (x, y) ja chega no sistema de coordenadas da JANELA (origem embaixo a
-    # esquerda) — o mesmo das nossas primitivas, entao o ponto cai exatamente
+    # esquerda), o mesmo das nossas primitivas, entao o ponto cai exatamente
     # sob o cursor. Se a origem fosse no topo (como em imagens), precisariamos
-    # corrigir com  y = ALTURA - y. Esse tipo de conversao e o assunto de M3.
+    # corrigir com  y = ALTURA - y. Esse tipo de conversao eh o assunto de M3.
     # >>> EXPERIMENTE: troque o raio, a cor, ou desenhe um Rectangle no lugar.
     ponto = shapes.Circle(x=x, y=y, radius=5, color=(236, 240, 241), batch=batch)
     pontos_do_mouse.append(ponto)   # guarda a referencia (modo retido!)
@@ -177,7 +183,7 @@ def on_mouse_press(x, y, botao, modificadores):
 # ======================================================================
 # 4. INICIA O LOOP.
 # ======================================================================
-# A partir daqui o controle e do pyglet: ele le eventos e chama nossos
+# A partir daqui o controle eh do pyglet: ele le eventos e chama nossos
 # handlers ate a janela fechar. Nada escrito DEPOIS desta linha executa
 # enquanto a janela estiver aberta (o run() so retorna quando ela fecha).
 if __name__ == "__main__":
