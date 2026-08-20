@@ -15,18 +15,53 @@ ser declarado.
 
 - **`aulas/aula01/`** — M1: primeira janela interativa em `pyglet` (primitivas,
   loop de eventos). Inclui um apêndice opcional de OpenGL "cru" (`moderngl`).
+- **`aulas/aula02/`** — M2: **scaffold inicial** do Color Picker (a completar) —
+  esqueleto em `pyglet`; você implementa sliders R/G/B, cor aditiva e reset.
 
-## Como rodar
+## Como rodar (e onde fazer o seu trabalho)
+
+Faça o seu trabalho numa **cópia** do scaffold, dentro de `solucoes/` — uma pasta
+que o git **ignora**. Assim, atualizar o repositório nunca sobrescreve o que você
+já fez.
 
 ```bash
-cd aulas/aula01
-python3 -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python primeira_janela.py
+git clone https://github.com/rodacki/cg-ifc-2026-2.git
+cd cg-ifc-2026-2
+python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install pyglet
+
+# copie o scaffold da aula para a SUA pasta e edite a copia:
+cp aulas/aula02/color_picker.py solucoes/color_picker.py
+python solucoes/color_picker.py
 ```
 
 Cada pasta de aula tem seu próprio `README.md` e `requirements.txt`.
+
+## Como atualizar (sem perder o seu trabalho)
+
+Para baixar as aulas novas, **nunca clone de novo** — use `git pull` de dentro da
+pasta do repositório:
+
+```bash
+cd cg-ifc-2026-2
+git pull
+```
+
+Como o seu trabalho fica em `solucoes/` (ignorada pelo git), o `git pull` só
+*acrescenta* o conteúdo novo e **não toca** nos seus arquivos.
+
+**Se você editou um scaffold no lugar** (por exemplo, mexeu direto em
+`aulas/aula01/primeira_janela.py`) e o `git pull` reclamar de conflito, o seu
+trabalho **não se perde**. Guarde-o, atualize e recupere:
+
+```bash
+git stash        # guarda as suas edicoes num "bolso"
+git pull         # baixa o conteudo novo
+git stash pop    # devolve as suas edicoes por cima
+```
+
+(Inseguro com git? A alternativa à prova de bala é copiar a pasta inteira antes de
+atualizar: `cp -r cg-ifc-2026-2 backup-cg`.)
 
 ## Licença
 

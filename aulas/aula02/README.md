@@ -10,11 +10,21 @@ procure os blocos `# TODO` em `color_picker.py`.
 
 ## Rodar
 
+Trabalhe numa **cópia** deste scaffold, na pasta `solucoes/` (ignorada pelo git),
+para que atualizar o repositório com `git pull` nunca sobrescreva o seu trabalho
+(ver o `README.md` do repositório):
+
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python color_picker.py
+# a partir da raiz do repositorio, com o ambiente ja preparado:
+cp aulas/aula02/color_picker.py solucoes/color_picker.py
+python solucoes/color_picker.py
+```
+
+Se ainda não preparou o ambiente:
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r aulas/aula02/requirements.txt
 ```
 
 Abre uma janela quase vazia (com um retângulo de exemplo) — é esperado: o resto

@@ -9,6 +9,12 @@ __pycache__/
 # Saidas geradas por scripts das aulas (recriaveis rodando o script)
 aulas/**/triangulo_gpu.png
 
+# Pasta pessoal do aluno: copie os scaffolds para ca e edite a copia.
+# O git IGNORA tudo aqui (menos o README), entao 'git pull' nunca sobrescreve
+# o seu trabalho.
+solucoes/*
+!solucoes/README.md
+
 # macOS / editores
 .DS_Store
 .vscode/
