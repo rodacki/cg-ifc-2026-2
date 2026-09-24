@@ -10,6 +10,10 @@ script simples e comentado — para **ler, prever, rodar e modificar**.
 - **`aula03/`** — M3 (1/3): **scaffold inicial** do editor 2D (a completar) —
   translação já funciona (exemplo); o aluno implementa rotação, escala e a
   composição de transformações via matriz homogênea (numpy).
+- **`aula04/`** — M3 (2/3): **scaffold** de window ↔ viewport: cena em
+  coordenadas do mundo, pan pronto; o aluno implementa a matriz
+  window→viewport, o *picking* pela inversa e o zoom. O README traz o passo a
+  passo para levar essas peças ao editor da Atividade 03.
 
 Stack: **pyglet** (módulos interativos) + **numpy** (rasterizador em software, nos
 módulos de 3D); OpenGL de GPU só no fim do curso. Cada pasta tem seu
