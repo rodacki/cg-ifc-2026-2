@@ -41,9 +41,10 @@ Escolhidos para **não colidir** com as teclas do editor da Aula 03 (setas,
 | Entrada | Efeito | Status |
 |---|---|---|
 | botão direito + arrastar | pan | window já muda; tela reage depois do TODO 1 |
+| `Ctrl` (ou `Alt`/`Option`) + arrastar | pan, para **trackpad** sem botão direito | idem |
 | `Shift` + setas | pan pelo teclado | idem |
 | roda do mouse / `Z` / `X` | zoom in / out | depois dos TODOs 1 e 3 |
-| clique esquerdo | marca o ponto do **mundo** clicado | certo de verdade depois do TODO 2 |
+| clique esquerdo (sem `Ctrl`/`Alt`) | marca o ponto do **mundo** clicado | certo de verdade depois do TODO 2 |
 | `C` | apaga as marcas | já funciona |
 | `V` | volta à vista inicial | já funciona |
 | `ESC` | fecha | já funciona |

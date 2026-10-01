@@ -36,9 +36,11 @@ Conceitos de CG que voce vai exercitar
 Requisitos:  pip install pyglet numpy   (ver requirements.txt)
 Controles (escolhidos para NAO colidir com as teclas do editor da Aula 03):
   botao direito + arrastar -> pan                        (ja funciona*)
+  Ctrl (ou Alt/Option) + arrastar -> pan, para trackpad sem botao direito
   Shift + setas            -> pan pelo teclado           (ja funciona*)
   roda do mouse / Z / X    -> zoom in / out              (depois do TODO 3*)
   clique esquerdo          -> marca o ponto do MUNDO clicado (picking, TODO 2)
+                              (sem Ctrl/Alt: com eles o clique e do pan)
   C                        -> apaga as marcas
   V                        -> volta a vista inicial
   ESC                      -> sai
@@ -260,13 +262,20 @@ def atualizar():
     atualizar_rotulo()
 
 
+ultimo_mouse = None   # ultima posicao conhecida do mouse, em pixels da TELA
+
+
 def atualizar_rotulo(x_tela=None, y_tela=None):
     """HUD em coordenadas de TELA: nao passa pela matriz window->viewport."""
+    global ultimo_mouse
+    if x_tela is not None:
+        ultimo_mouse = (x_tela, y_tela)
     wxmin, wymin, wxmax, wymax = window_mundo
     texto = f"window: x [{wxmin:.0f}, {wxmax:.0f}]  y [{wymin:.0f}, {wymax:.0f}]"
-    if x_tela is not None:
-        mx, my = tela_para_mundo(x_tela, y_tela)
-        texto += f"   |   mouse: tela ({x_tela}, {y_tela})  mundo ({mx:.1f}, {my:.1f})"
+    if ultimo_mouse is not None:
+        tx, ty = ultimo_mouse
+        mx, my = tela_para_mundo(tx, ty)
+        texto += f"   |   mouse: tela ({tx}, {ty})  mundo ({mx:.1f}, {my:.1f})"
     rotulo.text = texto
 
 
@@ -275,6 +284,10 @@ def atualizar_rotulo(x_tela=None, y_tela=None):
 # ======================================================================
 FATOR_ZOOM = 1.2      # por tecla / por "clique" da roda
 PASSO_PAN = 0.1       # fracao da largura/altura da window por tecla
+
+# Teclas que transformam o arrasto com o botao ESQUERDO em pan. Existem para
+# trackpads sem botao direito (notebooks): Ctrl, ou Alt/Option no Mac.
+MODS_PAN = key.MOD_CTRL | key.MOD_ALT | key.MOD_OPTION
 
 
 @janela.event
@@ -313,7 +326,9 @@ def on_key_press(simbolo, modificadores):
 
 @janela.event
 def on_mouse_press(x, y, botao, modificadores):
-    if botao == mouse.LEFT:
+    # Clique esquerdo "puro" marca um ponto. Com Ctrl/Alt ele inicia um pan
+    # (ver on_mouse_drag), entao nao marca nada.
+    if botao == mouse.LEFT and not (modificadores & MODS_PAN):
         p = tela_para_mundo(x, y)
         marcas_mundo.append(p)
         print(f"clique: tela ({x}, {y})  ->  mundo ({p[0]:.2f}, {p[1]:.2f})")
@@ -322,24 +337,31 @@ def on_mouse_press(x, y, botao, modificadores):
 
 @janela.event
 def on_mouse_drag(x, y, dx, dy, botoes, modificadores):
-    # PRONTO: pan arrastando com o botao direito. O mouse andou (dx, dy)
+    # PRONTO: pan arrastando com o botao direito (ou com o esquerdo +
+    # Ctrl/Alt, para trackpad). O mouse andou (dx, dy)
     # PIXELS; a window deve andar o equivalente em unidades do MUNDO, e no
     # sentido CONTRARIO (arrastar a cena para a direita = mover a window para
     # a esquerda). Repare: (dx, dy) e um DESLOCAMENTO (vetor), nao um ponto:
     # converte-se so pela escala, sem a translacao. E o "vetor usa 0 na
     # terceira coordenada" da Aula 03.
-    if botoes & mouse.RIGHT:
+    pan_com_esquerdo = (botoes & mouse.LEFT) and (modificadores & MODS_PAN)
+    if (botoes & mouse.RIGHT) or pan_com_esquerdo:
         vxmin, vymin, vxmax, vymax = VIEWPORT
         unid_por_px_x = (window_mundo[2] - window_mundo[0]) / (vxmax - vxmin)
         unid_por_px_y = (window_mundo[3] - window_mundo[1]) / (vymax - vymin)
         pan_mundo(-dx * unid_por_px_x, -dy * unid_por_px_y)
         atualizar()
+    atualizar_rotulo(x, y)
 
 
 @janela.event
 def on_mouse_scroll(x, y, scroll_x, scroll_y):
+    # Roda de mouse entrega passos inteiros (+1/-1); trackpad entrega muitos
+    # passos pequenos e fracionarios. Elevar o fator ao passo (limitado a 1)
+    # da um zoom proporcional nos dois casos.
     if scroll_y:
-        zoom_no_ponto(FATOR_ZOOM if scroll_y > 0 else 1 / FATOR_ZOOM, x, y)
+        passo = max(-1.0, min(1.0, scroll_y))
+        zoom_no_ponto(FATOR_ZOOM ** passo, x, y)
         atualizar()
 
 
