@@ -14,7 +14,12 @@ script simples e comentado — para **ler, prever, rodar e modificar**.
   coordenadas do mundo, pan pronto; o aluno implementa a matriz
   window→viewport, o *picking* pela inversa e o zoom. O README traz o passo a
   passo para levar essas peças ao editor da Atividade 03.
+- **`aula05/`** — OpenGL moderno "puro" (GLFW + PyOpenGL): **três exemplos
+  independentes** para ler, prever, rodar e modificar: o triângulo na GPU em 7
+  etapas (gera um PNG), *Hello Triangle* (VBO, VAO, EBO) e *shaders* (atributo,
+  interpolado e `uniform`). Usa um ambiente diferente (`requirements.txt` próprio).
 
 Stack: **pyglet** (módulos interativos) + **numpy** (rasterizador em software, nos
-módulos de 3D); OpenGL de GPU só no fim do curso. Cada pasta tem seu
-`requirements.txt` (uso via `pip` num `venv`).
+módulos de 3D); **OpenGL moderno "puro"** (`glfw` + `PyOpenGL`) a partir da
+aula 05, em exemplos para ler e rodar. Cada pasta tem seu `requirements.txt` (uso
+via `pip` num `venv`).
